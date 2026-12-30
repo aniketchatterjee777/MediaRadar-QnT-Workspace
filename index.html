@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>QnT Attendance &amp; Roster — MediaRadar Workspace</title>
+  <link id="appFavicon" rel="icon" type="image/png" href="Icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- ====================================================================
+       0. BOOT SPLASH LOADER (Icon.png + Dual Orbit Ring)
+       ==================================================================== -->
+  <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
+    <div class="boot-orbit-wrap">
+      <div class="boot-ring-outer"></div>
+      <div class="boot-ring-inner"></div>
+      <div class="brand-logo-box lg">
+        <img src="Icon.png" alt="Company Logo" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+        <span class="brand-logo-fallback" style="display:none;">QnT</span>
+      </div>
+    </div>
+    <div id="bootTitle" class="boot-title">QnT Attendance &amp; Roster</div>
+    <div id="bootStageText" class="boot-stage mono">Initializing workspace engine...</div>
+  </div>
+
+  <!-- ====================================================================
+       1. DYNAMIC ISLAND TOP CAPSULE (Sync, Circuit Breaker & Mini Shift Clock)
+       ==================================================================== -->
+  <div class="dynamic-island-host" aria-live="polite">
+    <div id="dynamicIsland" class="dynamic-island">
+      <span id="islandDot" class="island-dot"></span>
+      <span id="islandText">Synced with Google Sheets</span>
+      <span id="islandTimer" class="island-timer mono hidden"></span>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       2. AUTHENTICATION GATEWAY SCREEN
+       ==================================================================== -->
+  <main id="authScreen" class="auth-screen">
+    <div class="glass-card auth-card view-animate">
+      <div class="auth-header-row">
+        <div class="auth-brand-group">
+          <div class="brand-logo-box lg">
+            <img src="Icon.png" alt="Company Logo" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+            <span class="brand-logo-fallback" style="display:none;">QnT</span>
+          </div>
+          <div>
+            <h1 id="authAppName" class="auth-title">QnT Attendance &amp; Roster</h1>
+            <div id="authAppSub" class="auth-subtitle">Workforce Shift Tracker, Production Analytics &amp; Monthly Roster</div>
+          </div>
+        </div>
+        <button id="authThemeToggle" type="button" class="btn btn-sm" title="Switch Light / Dark Glass Theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <span>Theme</span>
+        </button>
+      </div>
+
+      <div id="authDiagArea" class="hidden"></div>
+
+      <p class="auth-copy">
+        Sign in with your Google account to track live shifts, breaks, exact-minute production allocations, and monthly rosters synced directly with Google Sheets.
+      </p>
+
+      <button id="btnGoogleSignIn" type="button" class="btn btn-amber btn-lg btn-block">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21.35 11.1h-9.18v2.73h5.51c-.24 1.27-.96 2.34-2.04 3.06v2.54h3.3c1.93-1.78 3.04-4.4 3.04-7.52 0-.54-.05-1.07-.15-1.58l-.48-.23z"/>
+          <path d="M12.17 21c2.76 0 5.08-.91 6.77-2.47l-3.3-2.54c-.91.61-2.08.98-3.47.98-2.67 0-4.93-1.8-5.74-4.22H3.02v2.62C4.7 18.7 8.17 21 12.17 21z"/>
+          <path d="M6.43 12.75c-.21-.61-.33-1.27-.33-1.95s.12-1.34.33-1.95V6.23H3.02A9.97 9.97 0 0 0 2 10.8c0 1.64.39 3.19 1.02 4.57l3.41-2.62z"/>
+          <path d="M12.17 4.63c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.24 1.59 14.93.6 12.17.6 8.17.6 4.7 2.9 3.02 6.23l3.41 2.62c.81-2.42 3.07-4.22 5.74-4.22z"/>
+        </svg>
+        <span>Continue with Google SSO</span>
+      </button>
+
+      <div id="demoAccessWrap" class="auth-demo-wrap">
+        <div class="auth-demo-label">Interactive Local Sandbox</div>
+        <div class="grid-2">
+          <button id="btnDemoAdmin" type="button" class="btn">Preview Admin View</button>
+          <button id="btnDemoMember" type="button" class="btn">Preview Member View</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       3. AUTHENTICATED WORKSPACE SHELL
+       ==================================================================== -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <!-- Left: Brand Logo + User Email/Month Context -->
+        <div class="topbar-brand">
+          <div class="brand-logo-box">
+            <img src="Icon.png" alt="Company Logo" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+            <span class="brand-logo-fallback" style="display:none;">QnT</span>
+          </div>
+          <div class="topbar-brand-text">
+            <div id="topBrandTitle" class="topbar-title">QnT Attendance &amp; Roster</div>
+            <div id="topUserSubline" class="topbar-sub mono"></div>
+          </div>
+        </div>
+
+        <!-- Center: Month Quick Stepper + Sliding Pill Navigation -->
+        <div class="topbar-center">
+          <div class="month-stepper" role="group" aria-label="Active roster month">
+            <button id="btnMonthPrev" type="button" class="btn btn-sm btn-ghost" title="Previous Month">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              <span>Prev</span>
+            </button>
+            <span id="lblActiveMonth" class="month-stepper-label mono">December 2026</span>
+            <button id="btnMonthNext" type="button" class="btn btn-sm btn-ghost" title="Next Month">
+              <span>Next</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <nav class="seg-nav" id="primaryNav" aria-label="Workspace navigation">
+            <button type="button" class="seg-tab active" data-view="tracker">Live Tracker</button>
+            <button type="button" class="seg-tab" data-view="myroster">My Roster &amp; Leaves</button>
+            <button type="button" class="seg-tab" data-view="teamroster">Team Roster</button>
+            <button type="button" class="seg-tab" data-view="mylogs">My Logs</button>
+            <button id="navAdminBtn" type="button" class="seg-tab hidden" data-view="admin">
+              <span>Admin View</span>
+              <span id="navPendingBadge" class="nav-count-badge mono hidden">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Right: Circular Wipe Theme Switch, Sync/Circuit Status, Sheet Link, Google Profile Avatar -->
+        <div class="topbar-actions">
+          <div class="seg-nav seg-nav-compact" id="themeSegBar" role="group" aria-label="Theme mode">
+            <button type="button" class="seg-tab" data-settheme="light">Light</button>
+            <button type="button" class="seg-tab active" data-settheme="dark">Dark</button>
+          </div>
+
+          <button id="btnSyncStatus" type="button" class="sync-pill" title="Click to sync with Google Sheets">
+            <span class="sync-pill-dot"></span>
+            <span id="lblSyncState">Synced</span>
+          </button>
+
+          <a id="btnOpenSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm hidden">
+            <span>Open Sheet</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7"/><path d="M7 7h10v10"/>
+            </svg>
+          </a>
+
+          <button id="btnAdminConfigTop" type="button" class="btn btn-sm hidden" title="Admin Configuration &amp; AI Copilot">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Admin Configuration</span>
+          </button>
+
+          <div class="user-chip" title="Signed-in Google Profile">
+            <div id="topUserAvatar" class="avatar"></div>
+            <span id="topUserNameShort" class="user-chip-name"></span>
+            <span id="topUserRoleTag" class="user-chip-role mono"></span>
+          </div>
+
+          <button id="btnSignOut" type="button" class="btn btn-sm btn-ghost">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Policy / Holiday Announcement Bar -->
+    <div id="announceStrip" class="announce-strip"></div>
+
+    <!-- Main Fluid Workspace Container (360px Mobile -> 1080p -> 1440p -> 2160p 4K) -->
+    <main class="workspace-container">
+      <!-- Actionable Diagnostic / Circuit Breaker Recovery Banner -->
+      <div id="globalDiagArea" class="hidden"></div>
+
+      <!-- Loading Shimmer Skeleton -->
+      <div id="workspaceSkeleton" class="hidden">
+        <div class="kpi-grid-4" style="margin-bottom:16px;">
+          <div class="skeleton-box" style="height:94px;"></div>
+          <div class="skeleton-box" style="height:94px;"></div>
+          <div class="skeleton-box" style="height:94px;"></div>
+          <div class="skeleton-box" style="height:94px;"></div>
+        </div>
+        <div class="skeleton-box" style="height:340px;"></div>
+      </div>
+
+      <!-- VIEW 1: LIVE SHIFT, BREAK, 10H AUTO-CAP & EXACT-MINUTE PRODUCTION BUILDER -->
+      <section id="view-tracker" class="ws-view view-animate" aria-label="Live Shift and Production Tracker"></section>
+
+      <!-- VIEW 2: PERSONAL ROSTER & LEAVES (1. Base Setup -> 2. Mark Leaves & Holidays -> 3. Shift Override + 7-Col Calendar) -->
+      <section id="view-myroster" class="ws-view hidden view-animate" aria-label="My Roster and Leave Planner"></section>
+
+      <!-- VIEW 3: TEAM ROSTER (READ-ONLY MATRIX FOR ALL MEMBERS) -->
+      <section id="view-teamroster" class="ws-view hidden view-animate" aria-label="Team Roster Read-Only View"></section>
+
+      <!-- VIEW 4: MY PERSONAL SHIFT, PRODUCTION & OPTIONAL HOLIDAY LOGS -->
+      <section id="view-mylogs" class="ws-view hidden view-animate" aria-label="My Shift and Production History"></section>
+
+      <!-- VIEW 5: ADMIN VIEW (PROCESS BIFURCATION, GRANULAR DOSSIER, CLICK-TO-EDIT MATRIX, AI BRIEF & PAYROLL) -->
+      <section id="view-admin" class="ws-view hidden view-animate" aria-label="Admin Coverage and Analytics"></section>
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       4. SLIDE-OVER DRAWER (Granular Member Dossier, Admin Override & Settings)
+       ==================================================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="drawerPanel" class="drawer-panel" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle" class="drawer-title">Details</h2>
+        <div id="drawerSubtitle" class="drawer-subtitle"></div>
+      </div>
+      <button id="btnCloseDrawer" type="button" class="btn btn-sm btn-ghost" aria-label="Close panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+        <span>Close</span>
+      </button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+    <div id="drawerFooter" class="drawer-footer"></div>
+  </aside>
+
+  <!-- ====================================================================
+       5. INTERACTIVE TOAST STACK (10s Undo Countdown, Progress & Error Shake)
+       ==================================================================== -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Modular Application Scripts (Parts 1, 4 & 5) -->
+  <script src="config.js"></script>
+  <script src="app-core.js"></script>
+  <script src="app-views.js"></script>
+</body>
+</html>
